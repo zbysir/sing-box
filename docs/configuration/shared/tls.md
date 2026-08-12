@@ -9,6 +9,7 @@ icon: material/new-box
     :material-plus: [spoof](#spoof)  
     :material-plus: [spoof_method](#spoof_method)  
     :material-plus: [engine](#engine)  
+    :material-plus: [reality.handshake.proxy_protocol](#handshakeproxy_protocol)  
     :material-delete-clock: [acme](#acme-fields)
 
 !!! quote "Changes in sing-box 1.13.0"
@@ -94,6 +95,7 @@ icon: material/new-box
     "handshake": {
       "server": "google.com",
       "server_port": 443,
+      "proxy_protocol": 0,
 
       ... // Dial Fields
     },
@@ -802,6 +804,22 @@ See [DNS01 Challenge Fields](/configuration/shared/dns01_challenge/) for details
 ==Required==
 
 Handshake server address and [Dial Fields](/configuration/shared/dial/).
+
+#### handshake.proxy_protocol
+
+!!! question "Since sing-box 1.14.0"
+
+==Server only==
+
+PROXY protocol version to use when connecting to the handshake server, `1` or `2`.
+
+Connections that fail Reality authentication are forwarded to the handshake server
+with a fresh dial, so the handshake server only sees sing-box as the client. When
+enabled, the forwarded connection is prefixed with a PROXY protocol header carrying
+the real client address, allowing the handshake server to recover it.
+
+Disabled by default. The handshake server must be configured to accept the PROXY
+protocol; sending a header to a server that does not expect one will break it.
 
 #### private_key
 

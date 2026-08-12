@@ -9,6 +9,7 @@ icon: material/new-box
     :material-plus: [spoof](#spoof)  
     :material-plus: [spoof_method](#spoof_method)  
     :material-plus: [engine](#engine)  
+    :material-plus: [reality.handshake.proxy_protocol](#handshakeproxy_protocol)  
     :material-delete-clock: [acme](#acme-字段)
 
 !!! quote "sing-box 1.13.0 中的更改"
@@ -94,6 +95,7 @@ icon: material/new-box
     "handshake": {
       "server": "google.com",
       "server_port": 443,
+      "proxy_protocol": 0,
       
       ... // 拨号字段
     },
@@ -790,6 +792,20 @@ ACME DNS01 验证字段。如果配置，将禁用其他验证方法。
 ==必填==
 
 握手服务器地址和 [拨号参数](/zh/configuration/shared/dial/)。
+
+#### handshake.proxy_protocol
+
+!!! question "自 sing-box 1.14.0 起"
+
+==仅服务器==
+
+连接握手服务器时使用的 PROXY protocol 版本，`1` 或 `2`。
+
+Reality 认证失败的连接会以一个新的拨号转发到握手服务器，因此握手服务器只能看到
+sing-box 的地址。启用后，转发的连接将以一个携带真实客户端地址的 PROXY protocol
+头开始，使握手服务器能够取回该地址。
+
+默认禁用。握手服务器必须已配置为接受 PROXY protocol，向不接受的服务器发送头部会破坏它。
 
 #### private_key
 

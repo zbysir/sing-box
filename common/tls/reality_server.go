@@ -124,8 +124,23 @@ func NewRealityServer(ctx context.Context, logger log.ContextLogger, options opt
 	if err != nil {
 		return nil, err
 	}
+	proxyProtocol := options.Reality.Handshake.ProxyProtocol
+	if proxyProtocol > 2 {
+		return nil, E.New("invalid reality handshake proxy_protocol version: ", proxyProtocol)
+	}
 	tlsConfig.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
-		return handshakeDialer.DialContext(ctx, network, M.ParseSocksaddr(addr))
+		conn, err := handshakeDialer.DialContext(ctx, network, M.ParseSocksaddr(addr))
+		if err != nil {
+			return nil, err
+		}
+		if proxyProtocol > 0 {
+			err = writeProxyProtocolHeader(ctx, conn, proxyProtocol)
+			if err != nil {
+				conn.Close()
+				return nil, err
+			}
+		}
+		return conn, nil
 	}
 
 	if options.ECH != nil && options.ECH.Enabled {
@@ -200,7 +215,9 @@ func (c *RealityServerConfig) Server(conn net.Conn) (Conn, error) {
 }
 
 func (c *RealityServerConfig) ServerHandshake(ctx context.Context, conn net.Conn) (Conn, error) {
-	tlsConn, err := utls.RealityServer(ctx, conn, c.config)
+	// utls passes this context straight to config.DialContext, which is where the
+	// PROXY protocol header for the handshake connection is written.
+	tlsConn, err := utls.RealityServer(contextWithClientConn(ctx, conn), conn, c.config)
 	if err != nil {
 		return nil, err
 	}

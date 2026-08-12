@@ -219,6 +219,11 @@ type InboundRealityOptions struct {
 type InboundRealityHandshakeOptions struct {
 	ServerOptions
 	DialerOptions
+
+	// ProxyProtocol makes the handshake (fallback) connection to the destination
+	// start with a PROXY protocol header carrying the real client address.
+	// 0 disables it, 1 and 2 select the header version.
+	ProxyProtocol uint8 `json:"proxy_protocol,omitempty"`
 }
 
 type InboundECHOptions struct {
