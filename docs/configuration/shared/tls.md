@@ -649,6 +649,20 @@ See [DNS01 Challenge Fields](/configuration/shared/dns01_challenge/) for details
 
 Handshake server address and [Dial Fields](/configuration/shared/dial/).
 
+#### handshake.proxy_protocol
+
+==Server only==
+
+PROXY protocol version to use when connecting to the handshake server, `1` or `2`.
+
+Connections that fail Reality authentication are forwarded to the handshake server
+with a fresh dial, so the handshake server only sees sing-box as the client. When
+enabled, the forwarded connection is prefixed with a PROXY protocol header carrying
+the real client address, allowing the handshake server to recover it.
+
+Disabled by default. The handshake server must be configured to accept the PROXY
+protocol; sending a header to a server that does not expect one will break it.
+
 #### private_key
 
 ==Server only==
