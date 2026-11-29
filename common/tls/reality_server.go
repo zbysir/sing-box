@@ -135,7 +135,7 @@ func NewRealityServer(ctx context.Context, logger log.ContextLogger, options opt
 				return nil, err
 			}
 		}
-		return conn, nil
+		return newRealityFallbackConn(conn, realityFallbackIdleTimeout), nil
 	}
 
 	if options.ECH != nil && options.ECH.Enabled {
